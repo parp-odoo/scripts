@@ -1,5 +1,6 @@
 """Build process arguments without running commands or reading configuration."""
 
+import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +20,9 @@ class LaunchOptions:
     debug: bool = True
     debug_port: Optional[int] = None
     test_tags: Optional[str] = None
+    watch: Optional[bool] = None
+    browser_debug: Optional[bool] = None
+    step_delay: Optional[int] = None
 
     @property
     def debugger_port(self):
@@ -76,6 +80,19 @@ def build_server_command(settings, options, python_executable=None):
         command.append("--dev=all")
     if options.debug or options.test_tags is not None:
         command.append("--workers=0")
+    browser_options = {
+        name: value for name, value in (
+            ("watch", options.watch),
+            ("browser_debug", options.browser_debug),
+            ("step_delay", options.step_delay),
+        ) if value is not None
+    }
+    if options.test_tags is not None and browser_options:
+        # Bootstrap only this test process; Odoo itself has no flags for these options.
+        runner = Path(__file__).resolve().parents[1] / "run_browser_tests.py"
+        command = [str(runner), json.dumps(browser_options), *command]
+        if not options.debug:
+            command.insert(0, python_executable or sys.executable)
     if options.debug:
         command = [
             python_executable or sys.executable, "-m", "debugpy",

@@ -104,6 +104,28 @@ For a selector beginning with a minus sign, add `--` before it:
 bash odoo-cli/test.sh -- '-slow,/point_of_sale'
 ```
 
+### Watch and debug browser tests
+
+Pass browser options through the test alias:
+
+```bash
+odoo-test ':TestClass' --watch --step-delay 500
+odoo-test ':TestClass' --debug --step-delay 1000
+```
+
+- `--watch` opens a visible browser so you can watch the test.
+- `--debug` opens Chrome DevTools and pauses at the start of a tour. Resume
+  in DevTools to continue. This is separate from the VS Code Python debugger.
+- `--step-delay 500` waits 500 milliseconds between tour steps.
+
+Watch and browser debugging default to `False`; add `--watch` or `--debug` to
+enable them for the current run. Browser debugging also opens a visible browser.
+These options are not saved. Omit the selector to reuse the saved one, for example
+`odoo-test --watch`. Use `--step-delay 0` for no delay between tour steps.
+Options also work with `bash odoo-cli/test.sh`; place them before `--` when your
+selector starts with a minus sign. Watching requires a local graphical desktop.
+No addon installation or changes to your test code are needed.
+
 ## Debug with VS Code
 
 1. Install the **Python Debugger** extension in VS Code.

@@ -8,7 +8,7 @@ from services.odoo import LaunchOptions
 from .server import run_server
 
 
-def run_tests(runtime, test_tags=None):
+def run_tests(runtime, test_tags=None, *, watch=False, browser_debug=False, step_delay=None):
     try:
         settings = runtime.store.load()
         if test_tags is None:
@@ -21,4 +21,6 @@ def run_tests(runtime, test_tags=None):
         runtime.ui.error(str(error))
         return 1
     runtime.ui.info(f"Running tests with tags: {test_tags}")
-    return run_server(runtime, LaunchOptions(test_tags=test_tags))
+    return run_server(runtime, LaunchOptions(
+        test_tags=test_tags, watch=watch, browser_debug=browser_debug, step_delay=step_delay,
+    ))
