@@ -70,6 +70,11 @@ Once startup finishes, open [localhost:8069](http://localhost:8069) in your brow
 If you chose another port, use that port instead. Keep the terminal open while
 using Odoo, and press **Ctrl+C** when you want to stop the server.
 
+The CLI detects the version from the Community folder's `odoo/release.py`, even
+on custom branches or a detached HEAD. Development releases use `master`, stable
+releases use names such as `19.0`, and SaaS releases use names such as `saas-18.4`.
+If the release metadata cannot be read, the CLI prompts for the version.
+
 ## Run selected tests
 
 Use an existing Odoo database with the modules you want to test already installed.

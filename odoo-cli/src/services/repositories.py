@@ -1,7 +1,8 @@
-"""Shared Git operations and branch naming rules, without prompts or config I/O."""
+"""Shared repository inspection and Git operations, without prompts or config I/O."""
 
-import re
+import runpy
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 from git import Repo
 from git.exc import GitError
@@ -11,24 +12,23 @@ class RepositoryError(RuntimeError):
     """A repository could not be inspected or switched."""
 
 
-def version_from_branch(branch):
-    clean_branch = branch.split(":", 1)[-1]
-    match = re.match(r"^(master|saas-\d+\.\d+|\d+\.\d+)", clean_branch)
-    return match.group(1) if match else clean_branch
-
-
 class RepositoryManager:
     def __init__(self, repo_factory=Repo):
         self.repo_factory = repo_factory
 
     def current_version(self, path):
         try:
-            repo = self.repo_factory(path)
-            branch = repo.git.rev_parse("--abbrev-ref", "HEAD")
-            if branch == "HEAD":
-                raise RepositoryError("The Community repository has a detached HEAD.")
-            return version_from_branch(branch)
-        except (GitError, OSError) as error:
+            if not path:
+                raise ValueError("Configure the Community repository first.")
+            # Load release.py directly so importing Odoo and its dependencies is unnecessary.
+            release = runpy.run_path(str(Path(path) / "odoo" / "release.py"))
+            major, minor, _, level, *_ = release["version_info"]
+            if str(major).startswith("saas~"):
+                return f"{major}.{minor}".replace("saas~", "saas-", 1)
+            if level != "final":
+                return "master"
+            return f"{major}.{minor}"
+        except (OSError, SyntaxError, KeyError, TypeError, ValueError, NameError) as error:
             raise RepositoryError(f"Cannot determine the version in {path}: {error}") from error
 
     def switch(self, path, version):
