@@ -1,0 +1,52 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: tool
+    attributes:
+      label: Tool
+      options: [odoo-cli, conflict-detector, odoo-version-db, vscode, other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tools version or commit
+      placeholder: v1.0.0 or the output of `git rev-parse --short HEAD`
+    validations:
+      required: true
+  - type: input
+    id: odoo
+    attributes:
+      label: Odoo version
+      placeholder: 18.0, saas-19.2, master...
+  - type: input
+    id: os
+    attributes:
+      label: OS and Python version
+      placeholder: Ubuntu 24.04, Python 3.12
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `bash odoo-cli/run.sh`
+        2. Choose ...
+        3. See error
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or traceback
+      description: Remove tokens, passwords and private hostnames first.
+      render: shell
