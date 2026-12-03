@@ -10,6 +10,7 @@ from configuration.defaults import (
     DEFAULT_DEBUG_PORT,
     DEFAULT_TEST_DEBUG_PORT,
     DEMO_TAG_INCOMPATIBLE_VERSIONS,
+    TEST_DATA_INCOMPATIBLE_VERSIONS,
 )
 from configuration.settings import ConfigError
 
@@ -73,7 +74,7 @@ def build_server_command(settings, options, python_executable=None):
         command.extend(["-i" if options.drop_database else "-u", settings.update_module])
         if settings.version not in DEMO_TAG_INCOMPATIBLE_VERSIONS:
             command.append("--with-demo")
-        if settings.version == "master":
+        if settings.version not in TEST_DATA_INCOMPATIBLE_VERSIONS:
             command.append("--with-test-data")
     command.extend(["--http-interface=0.0.0.0", "--limit-time-real=6969696969"])
     if options.test_tags is None:

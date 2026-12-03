@@ -64,14 +64,18 @@ for version in "${VERSIONS[@]}"; do
     echo "🔧  Initializing Odoo database: $DBNAME..."
     cd "$ODOO_DIR"
 
+    INIT_FLAGS=()
     if printf '%s\n' "${VERSIONS_WITH_DEMO_TAG[@]}" | grep -q "^$version$"; then
-        # Version with --with-demo tag required
-        python3 odoo-bin --addons="$ADDONS_PATH" -d "$DBNAME" -i "$MODULES_TO_INSTALL" --with-demo --stop-after-init \
-            || echo "🚨  Initialization failed for $DBNAME"
-    else
-        python3 odoo-bin --addons="$ADDONS_PATH" -d "$DBNAME" -i "$MODULES_TO_INSTALL" --stop-after-init \
-            || echo "🚨  Initialization failed for $DBNAME"
+        INIT_FLAGS+=(--with-demo)
     fi
+    # Load the shared test companies/users (base.test_company*) wherever the
+    # checked-out code supports it, so tests can run on the restored database.
+    if grep -q -- "--with-test-data" odoo/tools/config.py; then
+        INIT_FLAGS+=(--with-test-data)
+    fi
+
+    python3 odoo-bin --addons="$ADDONS_PATH" -d "$DBNAME" -i "$MODULES_TO_INSTALL" "${INIT_FLAGS[@]}" --stop-after-init \
+        || echo "🚨  Initialization failed for $DBNAME"
 
 
     LOADED_DBS+=("$DBNAME")

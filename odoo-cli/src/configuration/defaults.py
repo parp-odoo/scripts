@@ -10,6 +10,10 @@ ALL_VERSIONS = (
 DEMO_TAG_INCOMPATIBLE_VERSIONS = frozenset({
     "16.0", "17.0", "18.0", "saas-18.1", "saas-18.2",
 })
+# --with-test-data exists from saas-20.1 on; later versions are supported by default.
+TEST_DATA_INCOMPATIBLE_VERSIONS = DEMO_TAG_INCOMPATIBLE_VERSIONS | {
+    "saas-18.3", "saas-18.4", "19.0", "saas-19.1", "saas-19.2",
+}
 DEFAULT_EXTRA_DEMO_PATH = "/home/odoo/odoo/x/"
 DEFAULT_DEBUG_PORT = 5678
 DEFAULT_TEST_PORT = 8021
