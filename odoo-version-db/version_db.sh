@@ -7,8 +7,8 @@
 
 
 # Define Odoo versions you want to build
-VERSIONS=("18.0" "saas-18.1" "saas-18.2" "saas-18.3" "master")
-VERSIONS_WITH_DEMO_TAG=("saas-18.3" "master")
+VERSIONS=("18.0" "saas-18.1" "saas-18.2" "saas-18.3" "saas-20.1" "master")
+VERSIONS_WITH_DEMO_TAG=("saas-18.3" "saas-20.1" "master")
 
 # Define your workspace (where the code is)
 WORKSPACE="$HOME/odoo-sec"
